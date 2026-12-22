@@ -1,0 +1,10 @@
+{
+  "name": "@igpms/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Operator web client. Its dependencies are in the root package.json (one node_modules for the project).",
+  "scripts": {
+    "dev": "node ../../node_modules/next/dist/bin/next dev -p 3000",
+    "build": "node ../../node_modules/next/dist/bin/next build && node ../../node_modules/next/dist/bin/next export -o out"
+  }
+}

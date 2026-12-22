@@ -1,0 +1,16 @@
+# Streams the primary's binary log to the local spool (SDD 11.5). On DB-1
+# and DB-2; after a failover it follows the server in BACKUP_CNF.
+
+[Unit]
+Description=IGPMS binary log stream
+Wants=network-online.target
+After=network-online.target mysqld.service
+
+[Service]
+ExecStart=/opt/igpms/current/deploy/backup/igpms-binlog-stream.sh
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

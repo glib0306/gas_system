@@ -1,0 +1,11 @@
+[Unit]
+Description=IGPMS: Incremental backup every 6 hours
+
+[Timer]
+OnCalendar=*-*-* 07,13,19:30:00 UTC
+Persistent=true
+RandomizedDelaySec=60
+Unit=igpms-backup@incremental.service
+
+[Install]
+WantedBy=timers.target

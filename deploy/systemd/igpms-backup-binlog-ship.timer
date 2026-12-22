@@ -1,0 +1,11 @@
+[Unit]
+Description=IGPMS: Ship closed binary logs
+
+[Timer]
+OnCalendar=*:0/5
+Persistent=true
+RandomizedDelaySec=60
+Unit=igpms-backup@binlog-ship.service
+
+[Install]
+WantedBy=timers.target

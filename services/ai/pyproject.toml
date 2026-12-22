@@ -1,0 +1,23 @@
+[project]
+name = "igpms-ai"
+version = "0.1.0"
+description = "IGPMS AI service: anomaly, sensor fault and forecast predictions (SDD 9)"
+requires-python = ">=3.12"
+dependencies = [
+  "PyMySQL==1.1.1",
+  "paho-mqtt==2.1.0",
+]
+
+[project.optional-dependencies]
+# Phase 1 models beyond the robust z-score (SDD 9.2).
+models = ["scikit-learn==1.5.2", "statsmodels==0.14.4"]
+
+[project.scripts]
+igpms-ai = "igpms_ai.__main__:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["igpms_ai"]

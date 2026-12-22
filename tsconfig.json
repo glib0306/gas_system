@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    // Node 12.22: ES2019 is the newest language level it runs in full. Newer
+    // syntax (optional chaining, ??, ??=, class fields) is compiled down.
+    "target": "ES2019",
+    "lib": ["ES2019"],
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    // @types/node 12 makes the compiler reject Node APIs that Node 12 does not have.
+    "types": ["node", "jest"],
+    "paths": {
+      "@igpms/shared": ["./packages/shared/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/src", "packages/*/test", "services/*/src", "services/*/test", "tests"]
+}

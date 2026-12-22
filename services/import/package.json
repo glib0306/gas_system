@@ -1,0 +1,10 @@
+{
+  "name": "@igpms/import",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "start": "node --enable-source-maps dist/main.js"
+  }
+}

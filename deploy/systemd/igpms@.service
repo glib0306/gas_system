@@ -1,0 +1,59 @@
+# IGPMS service in a Podman container (SDD 11.1). The instance name is the
+# service folder: ingest, alarm, api, agg, notify or import. For example
+#   systemctl enable --now igpms@ingest.service
+#
+# Settings: /etc/igpms/common.env and /etc/igpms/<instance>.env (passed into
+# the container). Secrets are files under /etc/igpms/secrets, mounted read
+# only, and named in the env files with *_FILE settings.
+# Extra podman options, such as data folders: PODMAN_ARGS in the optional
+# /etc/igpms/<instance>.podman (read by systemd only).
+#
+# "Active one only" services run on both application servers; the MySQL lock
+# decides which one works (SDD 11.1a).
+
+[Unit]
+Description=IGPMS %i service
+Documentation=file:///opt/igpms/current/README.md
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=20
+
+[Service]
+Environment=PODMAN_SYSTEMD_UNIT=%n
+EnvironmentFile=/etc/igpms/release.env
+EnvironmentFile=-/etc/igpms/%i.podman
+Type=notify
+NotifyAccess=all
+Restart=always
+RestartSec=5
+TimeoutStartSec=120
+# SIGTERM, then 10 s for a clean stop (SDD 11.1a), then SIGKILL.
+TimeoutStopSec=30
+ExecStart=/usr/bin/podman run \
+  --cidfile=%t/%n.ctr-id \
+  --cgroups=no-conmon \
+  --rm \
+  --sdnotify=conmon \
+  --replace \
+  --detach \
+  --name igpms-%i \
+  --network host \
+  --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --cap-drop all \
+  --security-opt no-new-privileges \
+  --pids-limit 512 \
+  --memory ${IGPMS_MEMORY_LIMIT} \
+  --log-driver journald \
+  --env-file /etc/igpms/common.env \
+  --env-file /etc/igpms/%i.env \
+  --volume /etc/igpms/secrets:/etc/igpms/secrets:ro,Z \
+  $PODMAN_ARGS \
+  ${IGPMS_IMAGE} \
+  node --enable-source-maps services/%i/dist/main.js
+ExecStop=/usr/bin/podman stop --ignore --time 10 --cidfile=%t/%n.ctr-id
+ExecStopPost=/usr/bin/podman rm --force --ignore --time 10 --cidfile=%t/%n.ctr-id
+
+[Install]
+WantedBy=multi-user.target

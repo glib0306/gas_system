@@ -1,0 +1,48 @@
+# IGPMS safety interface poller, one per safety controller (SDD 2.1). The
+# instance name is the safety_systems.tag, for example
+#   systemctl enable --now igpms-poller@S01-SIS-01.service
+# Settings: /etc/igpms/common.env and /etc/igpms/poller.env.
+
+[Unit]
+Description=IGPMS safety poller for %i
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=20
+
+[Service]
+Environment=PODMAN_SYSTEMD_UNIT=%n
+EnvironmentFile=/etc/igpms/release.env
+Type=notify
+NotifyAccess=all
+Restart=always
+RestartSec=5
+TimeoutStartSec=120
+TimeoutStopSec=30
+ExecStart=/usr/bin/podman run \
+  --cidfile=%t/%n.ctr-id \
+  --cgroups=no-conmon \
+  --rm \
+  --sdnotify=conmon \
+  --replace \
+  --detach \
+  --name igpms-poller-%i \
+  --network host \
+  --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid,size=16m \
+  --cap-drop all \
+  --security-opt no-new-privileges \
+  --pids-limit 128 \
+  --memory 256m \
+  --log-driver journald \
+  --env-file /etc/igpms/common.env \
+  --env-file /etc/igpms/poller.env \
+  --env IGPMS_SAFETY_SYSTEM=%i \
+  --volume /etc/igpms/secrets:/etc/igpms/secrets:ro,Z \
+  ${IGPMS_IMAGE} \
+  node --enable-source-maps services/safety-poller/dist/main.js
+ExecStop=/usr/bin/podman stop --ignore --time 10 --cidfile=%t/%n.ctr-id
+ExecStopPost=/usr/bin/podman rm --force --ignore --time 10 --cidfile=%t/%n.ctr-id
+
+[Install]
+WantedBy=multi-user.target

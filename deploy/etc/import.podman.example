@@ -1,0 +1,5 @@
+# /etc/igpms/import.podman: the import folders. Docks and the access control
+# system drop files into inbox/dock/<source>/ and inbox/access/<source>/
+# (for example over SFTP with a chrooted account per source).
+PODMAN_ARGS=--volume /var/lib/igpms/import:/var/lib/igpms/import:rw,Z
+IGPMS_MEMORY_LIMIT=512m

@@ -1,0 +1,18 @@
+# One IGPMS backup step on a database server (deploy/backup/igpms-backup.sh).
+# Instances: full, incremental, binlog-ship, restore-test, prune. Started by
+# the igpms-backup-*.timer units. Failures show in systemctl --failed and in
+# backup_records.
+
+[Unit]
+Description=IGPMS backup: %i
+Wants=network-online.target
+After=network-online.target mysqld.service
+RequiresMountsFor=/mnt/igpms-backup
+
+[Service]
+Type=oneshot
+ExecStart=/opt/igpms/current/deploy/backup/igpms-backup.sh %i
+Nice=10
+IOSchedulingClass=idle
+PrivateTmp=true
+NoNewPrivileges=true

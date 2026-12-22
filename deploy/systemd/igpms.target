@@ -1,0 +1,10 @@
+# All IGPMS application services on this server:
+#   systemctl start igpms.target
+# Pollers are added with: systemctl add-wants igpms.target igpms-poller@<tag>.service
+
+[Unit]
+Description=IGPMS application services
+Wants=igpms@ingest.service igpms@alarm.service igpms@api.service igpms@agg.service igpms@notify.service igpms@import.service
+
+[Install]
+WantedBy=multi-user.target

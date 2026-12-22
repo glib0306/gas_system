@@ -1,0 +1,32 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/shared/tsconfig.build.json"
+    },
+    {
+      "path": "./services/ingest/tsconfig.build.json"
+    },
+    {
+      "path": "./services/alarm/tsconfig.build.json"
+    },
+    {
+      "path": "./services/api/tsconfig.build.json"
+    },
+    {
+      "path": "./services/agg/tsconfig.build.json"
+    },
+    {
+      "path": "./services/safety-poller/tsconfig.build.json"
+    },
+    {
+      "path": "./services/gateway-sim/tsconfig.build.json"
+    },
+    {
+      "path": "./services/notify/tsconfig.build.json"
+    },
+    {
+      "path": "./services/import/tsconfig.build.json"
+    }
+  ]
+}

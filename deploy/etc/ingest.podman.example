@@ -1,0 +1,3 @@
+# /etc/igpms/ingest.podman: extra podman options, read by systemd only.
+PODMAN_ARGS=--volume /var/lib/igpms/journal:/var/lib/igpms/journal:rw,Z
+IGPMS_MEMORY_LIMIT=1g

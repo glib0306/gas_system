@@ -1,0 +1,11 @@
+[Unit]
+Description=IGPMS: Monthly restore test
+
+[Timer]
+OnCalendar=*-*-01 03:00:00 UTC
+Persistent=true
+RandomizedDelaySec=60
+Unit=igpms-backup@restore-test.service
+
+[Install]
+WantedBy=timers.target

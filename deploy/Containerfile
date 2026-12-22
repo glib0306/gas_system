@@ -1,0 +1,32 @@
+# IGPMS application image (SDD 11.1). One image holds every Node.js service;
+# the systemd unit picks the service with the command it runs.
+#
+# Built by deploy/bundle/make-bundle.sh from a staging folder that already
+# holds the compiled services, the exported web client and production
+# node_modules, so the build needs no network access.
+#
+# BASE_IMAGE: the site's approved Node.js 12.22 image, for example a copy of
+# docker.io/library/node:12.22.12-bullseye-slim in the local registry. Node 12
+# is past end of life (SDD open item 7): keep it on the risk register.
+ARG BASE_IMAGE=docker.io/library/node:12.22.12-bullseye-slim
+FROM ${BASE_IMAGE}
+
+ARG IGPMS_VERSION=0.0.0
+LABEL org.opencontainers.image.title="igpms" \
+      org.opencontainers.image.version="${IGPMS_VERSION}" \
+      org.opencontainers.image.description="Integrated Gas Protection and Monitoring System services"
+
+ENV NODE_ENV=production \
+    IGPMS_VERSION=${IGPMS_VERSION} \
+    IGPMS_WEB_ROOT=/opt/igpms/services/web/out
+
+WORKDIR /opt/igpms
+COPY --chown=root:root app/ /opt/igpms/
+
+# The node user (uid 1000) of the base image runs every service. Files stay
+# owned by root, so a compromised service cannot change its own code.
+USER node
+
+# No default service: the unit always gives one, for example
+#   node --enable-source-maps services/api/dist/main.js
+CMD ["node", "-e", "console.error('give a service, e.g. node services/api/dist/main.js'); process.exit(64)"]
